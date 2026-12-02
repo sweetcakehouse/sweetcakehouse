@@ -61,11 +61,11 @@ const Footer = () => {
               </span>
             </div>
             <p className="text-sm text-choco-300 leading-relaxed">
-              {settings.tagline || 'Handcrafted with Love, Baked to Perfection.'}
+              {settings.tagline || 'Handcrafted with Love, Baked to Perfection.'}{' '}
               <br />
               {t(
                 'footer.story',
-                'Artisanal cakes, handcrafted celebration desserts, and 100% pure eggless delights baked fresh with premium ingredients.'
+                'Fresh 100% eggless cakes and custom celebration desserts baked daily in Narayanpur.'
               )}
             </p>
             <div className="pt-2">

@@ -20,7 +20,7 @@ export const translations = {
       titleLine1: 'Handcrafted with Love,',
       titleLine2: 'Baked to Perfection.',
       subtitle:
-        'Celebrate every milestone with our freshly baked, 100% vegetarian & eggless cakes, velvety Belgian truffles, and bespoke custom designs crafted exclusively for you.',
+        'Freshly baked 100% eggless cakes, Belgian chocolate truffles, and custom designs made to order in Narayanpur.',
       exploreBtn: 'Explore All Cakes',
       whatsappBtn: 'Order on WhatsApp',
       stat1Number: '100%',
@@ -36,13 +36,13 @@ export const translations = {
     // Value Highlights
     values: {
       v1Title: 'Baked to Order',
-      v1Desc: 'Never stored frozen. Every single cake is baked fresh upon receiving your order.',
+      v1Desc: 'We never freeze our sponges. Each cake goes into the oven only after you place your order.',
       v2Title: '100% Pure Vegetarian',
-      v2Desc: 'Guaranteed eggless bakery with separate dedicated processing and certified clean ingredients.',
+      v2Desc: '100% eggless kitchen using pure vegetarian ingredients and separate baking trays.',
       v3Title: 'Same-Day & Midnight',
-      v3Desc: 'Timely slot deliveries including special midnight surprises right at 12:00 AM!',
-      v4Title: 'Custom Masterpieces',
-      v4Desc: 'Upload your reference photos and our master pastry chefs will recreate your vision.',
+      v3Desc: 'Choose a daytime slot or book a 12:00 AM midnight delivery in advance.',
+      v4Title: 'Custom Designs',
+      v4Desc: 'Share a reference photo and we will bake the exact design, flavor, and message you want.',
     },
 
     // Bestseller Section
@@ -60,7 +60,7 @@ export const translations = {
     categories: {
       tag: 'Flavors for Every Occasion',
       title: 'Browse Cake Categories',
-      subtitle: 'From rich chocolate truffles to refreshing berry cheesecakes, explore our curated collections.',
+      subtitle: 'Pick from chocolate truffles, fruit cakes, cheesecakes, and custom theme designs.',
     },
 
     // Custom Cake Teaser & Page
@@ -69,7 +69,7 @@ export const translations = {
       teaserTitle1: 'Have a Unique Cake Idea?',
       teaserTitle2: 'Let Us Handcraft It For You!',
       teaserDesc:
-        "Whether it's a multi-tiered wedding cake, favorite cartoon theme, photo cake, or an anniversary centerpiece, our pastry chefs can bring your vision alive.",
+        'Tell us the flavor, weight, and theme — from photo cakes to tiered wedding designs — and we will bake it fresh.',
       teaserBtn: 'Design Custom Cake',
       chatBakerBtn: 'Chat with Head Baker',
       pageTitle: 'Custom Cake Design Studio',
@@ -243,7 +243,7 @@ export const translations = {
       titleLine1: 'स्नेह से निर्मित,',
       titleLine2: 'परफेक्शन के साथ बेक्ड।',
       subtitle:
-        'हर खास पल का जश्न मनाएं हमारे 100% शुद्ध शाकाहारी (Eggless) फ्रेश केक, बेल्जियन ट्रफल और आपके पसंद अनुसार विशेष कस्टम डिज़ाइन्स के साथ।',
+        'नारायणपुर में ऑर्डर पर ताज़ा बेक किए गए 100% एगलेस केक, बेल्जियन चॉकलेट ट्रफल और आपकी पसंद के कस्टम डिज़ाइन।',
       exploreBtn: 'सभी केक देखें',
       whatsappBtn: 'व्हाट्सएप पर ऑर्डर करें',
       stat1Number: '100%',
@@ -259,13 +259,13 @@ export const translations = {
     // Value Highlights
     values: {
       v1Title: 'ऑर्डर पर ताज़ा बेक्ड',
-      v1Desc: 'कभी भी फ्रोजन स्टोर नहीं किया जाता। हर केक आपका ऑर्डर मिलने पर ही ताज़ा बेक होता है।',
+      v1Desc: 'हम स्पंज को कभी फ्रोजन नहीं रखते। आपका ऑर्डर आने के बाद ही केक ओवन में जाता है।',
       v2Title: '100% शुद्ध शाकाहारी',
-      v2Desc: 'पूरी तरह एगलेस बेकरी, स्वच्छ और प्रमाणित उत्तम सामग्रियों के साथ तैयार।',
+      v2Desc: 'पूरी तरह एगलेस किचन, जहाँ केवल शुद्ध शाकाहारी सामग्री और अलग बेकिंग ट्रे का उपयोग होता है।',
       v3Title: 'सेम-डे एवं मिडनाइट डिलीवरी',
-      v3Desc: 'समय पर डिलीवरी स्लॉट्स, रात 12:00 बजे का स्पेशल मिडनाइट सरप्राइज़ भी उपलब्ध!',
-      v4Title: 'कस्टम केक मास्टरी',
-      v4Desc: 'अपनी मनपसंद फोटो या थीम शेयर करें, हमारे मास्टर शेफ वैसा ही केक तैयार करेंगे।',
+      v3Desc: 'दिन के स्लॉट चुनें या पहले से बुक करके रात 12:00 बजे मिडनाइट डिलीवरी पाएं।',
+      v4Title: 'कस्टम केक डिज़ाइन',
+      v4Desc: 'अपनी पसंद की फोटो भेजें, हम वही डिज़ाइन, फ्लेवर और संदेश के साथ केक बना देंगे।',
     },
 
     // Bestseller Section
@@ -283,7 +283,7 @@ export const translations = {
     categories: {
       tag: 'हर अवसर के लिए खास फ्लेवर',
       title: 'केक की श्रेणियां चुनें',
-      subtitle: 'रिच चॉकलेट ट्रफल से लेकर ताज़े फलों वाले चीज़केक तक, हमारे खास कलेक्शंस देखें।',
+      subtitle: 'चॉकलेट ट्रफल, फ्रूट केक, चीज़केक और कस्टम थीम डिज़ाइन में से अपनी पसंद चुनें।',
     },
 
     // Custom Cake Teaser & Page
@@ -292,7 +292,7 @@ export const translations = {
       teaserTitle1: 'कोई अनोखा केक डिज़ाइन चाहिए?',
       teaserTitle2: 'हम बनाएंगे खास आपके लिए!',
       teaserDesc:
-        'शादी की सालगिरह हो, बच्चों की पसंदीदा थीम या फोटो केक — हमारे पेस्ट्री शेफ आपके विचार को केक में जीवंत करेंगे।',
+        'फोटो केक हो या टियर वेडिंग केक — हमें फ्लेवर, वजन और थीम बताएं, हम उसे ताज़ा बेक कर देंगे।',
       teaserBtn: 'कस्टम केक डिज़ाइन करें',
       chatBakerBtn: 'हेड बेकर से बात करें',
       pageTitle: 'कस्टम केक डिज़ाइन स्टूडियो',
