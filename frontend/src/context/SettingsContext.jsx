@@ -4,7 +4,14 @@ import { fetchSettings } from '../services/api';
 const SettingsContext = createContext();
 
 export const SettingsProvider = ({ children }) => {
-  const [settings, setSettings] = useState({
+  const [settings, setSettings] = useState(() => {
+    try {
+      const cached = localStorage.getItem('sch_settings_v1');
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // ignore storage errors
+    }
+    return {
     shopName: 'Sweet Cake House',
     tagline: 'Handcrafted with Love, Baked to Perfection',
     shopAddress: 'Near Mitaan Petrol Pump, Singodi Tarai, Narayanpur',
@@ -27,6 +34,7 @@ export const SettingsProvider = ({ children }) => {
       'Evening (05:00 PM - 09:00 PM)',
       'Midnight Special (11:00 PM - 12:00 AM)',
     ],
+    };
   });
   const [loading, setLoading] = useState(true);
 
@@ -35,6 +43,11 @@ export const SettingsProvider = ({ children }) => {
       const res = await fetchSettings();
       if (res.data && res.data.settings) {
         setSettings(res.data.settings);
+        try {
+          localStorage.setItem('sch_settings_v1', JSON.stringify(res.data.settings));
+        } catch {
+          // ignore storage quota errors
+        }
       }
     } catch (err) {
       console.warn('Using default settings fallback:', err.message);

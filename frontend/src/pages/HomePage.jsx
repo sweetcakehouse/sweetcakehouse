@@ -22,10 +22,28 @@ import { useLanguage } from '../context/LanguageContext';
 const HomePage = () => {
   const { settings } = useSettings();
   const { t } = useLanguage();
-  const [featuredCakes, setFeaturedCakes] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [featuredCakes, setFeaturedCakes] = useState(() => {
+    try {
+      const cached = localStorage.getItem('sch_featured_cakes_v1');
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [loading, setLoading] = useState(() => featuredCakes.length === 0);
+  const [show3DCake, setShow3DCake] = useState(false);
 
   const cleanWhatsAppNumber = (settings.whatsappNumber || '').replace(/[^0-9]/g, '');
+
+  useEffect(() => {
+    // Load heavy Three.js 3D scene only on desktop after idle, or on explicit user tap on mobile
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      const ric = window.requestIdleCallback || ((cb) => setTimeout(cb, 900));
+      const cancelRic = window.cancelIdleCallback || clearTimeout;
+      const id = ric(() => setShow3DCake(true));
+      return () => cancelRic(id);
+    }
+  }, []);
 
   useEffect(() => {
     const loadFeatured = async () => {
@@ -33,6 +51,11 @@ const HomePage = () => {
         const res = await fetchProducts({ featured: 'true' });
         if (res.data && res.data.products) {
           setFeaturedCakes(res.data.products);
+          try {
+            localStorage.setItem('sch_featured_cakes_v1', JSON.stringify(res.data.products));
+          } catch {
+            // ignore storage errors
+          }
         }
       } catch (err) {
         console.warn('Failed to fetch featured cakes:', err.message);
@@ -183,19 +206,40 @@ const HomePage = () => {
             {/* Right: Three.js Interactive 3D Cake Showcase */}
             <div className="lg:col-span-5 relative mt-6 lg:mt-0">
               <div className="relative mx-auto max-w-md lg:max-w-none rounded-3xl bg-gradient-to-b from-white/90 to-rosebakery-50/80 p-3 sm:p-4 border border-rosebakery-100 shadow-xl backdrop-blur-sm">
-                {/* 3D Canvas (lazy-loaded with matching height skeleton to prevent CLS) */}
-                <Suspense
-                  fallback={
-                    <div
-                      className="h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl bg-rosebakery-50/70 animate-pulse flex items-center justify-center text-xs font-medium text-rosebakery-400"
-                      aria-label="Loading 3D cake preview"
+                {/* Fast hero image on initial/mobile load; 3D Canvas on desktop idle or user tap */}
+                {show3DCake ? (
+                  <Suspense
+                    fallback={
+                      <div
+                        className="h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl bg-rosebakery-50/70 animate-pulse flex items-center justify-center text-xs font-medium text-rosebakery-400"
+                        aria-label="Loading 3D cake preview"
+                      >
+                        Loading 3D Cake...
+                      </div>
+                    }
+                  >
+                    <Cake3DScene className="h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl" />
+                  </Suspense>
+                ) : (
+                  <div className="relative h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl overflow-hidden bg-rosebakery-50">
+                    <img
+                      src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=75"
+                      alt="Handcrafted Belgian Chocolate Celebration Cake"
+                      className="w-full h-full object-cover"
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                    <button
+                      type="button"
+                      onClick={() => setShow3DCake(true)}
+                      className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-white/90 hover:bg-white text-choco-900 shadow-md border border-rosebakery-100 backdrop-blur-md transition-transform active:scale-95"
                     >
-                      Loading 3D Cake...
-                    </div>
-                  }
-                >
-                  <Cake3DScene className="h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl" />
-                </Suspense>
+                      <Sparkles className="w-3.5 h-3.5 text-rosebakery-500" />
+                      <span>View Interactive 3D Cake</span>
+                    </button>
+                  </div>
+                )}
 
                 {/* Floating pill badges (constrained on mobile to prevent horizontal scroll) */}
                 <div className="absolute top-2 right-2 sm:-top-3 sm:-right-3 bg-white px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-2xl shadow-lg border border-rosebakery-100 flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-rosebakery-600 animate-pulse">
