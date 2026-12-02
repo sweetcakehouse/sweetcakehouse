@@ -15,7 +15,7 @@ const UpiPaymentSection = ({
   const [copied, setCopied] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const upiId = settings.upiId || 'sweetcakehouse@upi';
+  const upiId = settings.upiId || '6260079382@axl';
   const upiHolder = settings.upiHolderName || 'Sweet Cake House Bakery';
 
   // Dynamic UPI URI

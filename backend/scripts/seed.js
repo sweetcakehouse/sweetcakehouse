@@ -247,7 +247,7 @@ const seedData = async () => {
         phone: '+91 62600 79380',
         whatsappNumber: '916260079382',
         email: 'sweetcakehouse@gmail.com',
-        upiId: 'sweetcakehouse@upi',
+        upiId: '6260079382@axl',
         upiHolderName: 'Sweet Cake House Bakery',
         deliveryCharge: 50,
         freeDeliveryAbove: 999,

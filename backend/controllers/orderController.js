@@ -197,7 +197,7 @@ export const createOrder = async (req, res, next) => {
     const orderNumber = generateOrderNumber();
 
     // Generate dynamic UPI URI
-    const upiId = settings.upiId || 'sweetcakehouse@upi';
+    const upiId = settings.upiId || '6260079382@axl';
     const upiHolder = settings.upiHolderName || 'Sweet Cake House';
     const dynamicUpiUri = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(upiHolder)}&am=${totalAmount}&tn=${orderNumber}&cu=INR`;
 

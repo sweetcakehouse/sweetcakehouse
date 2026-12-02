@@ -33,7 +33,7 @@ const settingsSchema = new mongoose.Schema(
     },
     upiId: {
       type: String,
-      default: 'sweetcakehouse@upi',
+      default: '6260079382@axl',
       trim: true,
     },
     upiHolderName: {
