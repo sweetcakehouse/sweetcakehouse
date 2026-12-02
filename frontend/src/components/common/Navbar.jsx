@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ShoppingBag, Menu, X, Cake, MessageCircle, Shield, Globe } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -7,6 +7,16 @@ import { useLanguage } from '../../context/LanguageContext';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Close mobile menu on Escape key (WCAG 2.1.1)
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
   const { totalItemCount } = useCart();
   const { settings } = useSettings();
   const { language, toggleLanguage, t } = useLanguage();
@@ -126,9 +136,12 @@ const Navbar = () => {
 
             {/* Mobile Hamburger */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden p-1.5 sm:p-2 rounded-xl text-choco-800 hover:bg-rosebakery-50 transition-colors"
               aria-label="Toggle Menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -138,7 +151,10 @@ const Navbar = () => {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-rosebakery-100 bg-white/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3 shadow-lg">
+        <div
+          id="mobile-nav-menu"
+          className="md:hidden border-t border-rosebakery-100 bg-white/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3 shadow-lg"
+        >
           {/* Mobile Language Toggle Row */}
           <div className="flex items-center justify-between px-3.5 py-2.5 bg-rosebakery-50/80 rounded-2xl border border-rosebakery-100 mb-2">
             <span className="text-xs font-medium text-choco-700 flex items-center gap-1.5">

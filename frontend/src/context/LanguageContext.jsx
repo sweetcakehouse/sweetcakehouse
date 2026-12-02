@@ -13,6 +13,11 @@ export const LanguageProvider = ({ children }) => {
     }
   });
 
+  // Keep <html lang="..."> synced for screen readers and WCAG 3.1.1
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const setLanguage = (lang) => {
     const validLang = lang === 'hi' ? 'hi' : 'en';
     setLanguageState(validLang);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sparkles,
@@ -12,8 +12,9 @@ import {
   Cake,
   Flame,
 } from 'lucide-react';
-import Cake3DScene from '../components/common/Cake3DScene';
 import ProductCard from '../components/common/ProductCard';
+
+const Cake3DScene = lazy(() => import('../components/common/Cake3DScene'));
 import { fetchProducts } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -182,8 +183,19 @@ const HomePage = () => {
             {/* Right: Three.js Interactive 3D Cake Showcase */}
             <div className="lg:col-span-5 relative mt-6 lg:mt-0">
               <div className="relative mx-auto max-w-md lg:max-w-none rounded-3xl bg-gradient-to-b from-white/90 to-rosebakery-50/80 p-3 sm:p-4 border border-rosebakery-100 shadow-xl backdrop-blur-sm">
-                {/* 3D Canvas */}
-                <Cake3DScene className="h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl" />
+                {/* 3D Canvas (lazy-loaded with matching height skeleton to prevent CLS) */}
+                <Suspense
+                  fallback={
+                    <div
+                      className="h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl bg-rosebakery-50/70 animate-pulse flex items-center justify-center text-xs font-medium text-rosebakery-400"
+                      aria-label="Loading 3D cake preview"
+                    >
+                      Loading 3D Cake...
+                    </div>
+                  }
+                >
+                  <Cake3DScene className="h-[300px] xs:h-[350px] sm:h-[420px] w-full rounded-2xl" />
+                </Suspense>
 
                 {/* Floating pill badges (constrained on mobile to prevent horizontal scroll) */}
                 <div className="absolute top-2 right-2 sm:-top-3 sm:-right-3 bg-white px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-2xl shadow-lg border border-rosebakery-100 flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-rosebakery-600 animate-pulse">

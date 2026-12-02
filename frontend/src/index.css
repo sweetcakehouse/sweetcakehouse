@@ -30,6 +30,24 @@
     overflow-wrap: break-word;
     text-wrap: balance;
   }
+
+  /* WCAG 2.4.7 Visible Keyboard Focus Indicator */
+  :focus-visible {
+    outline: 2px solid #f43f5e;
+    outline-offset: 2px;
+  }
+}
+
+/* Respect user motion sensitivity preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Custom scrollbar */
