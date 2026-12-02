@@ -45,14 +45,18 @@ app.use(
     origin: function (origin, callback) {
       // Allow requests with no origin (e.g. mobile apps, curl, postman)
       if (!origin) return callback(null, true);
-      if (
-        allowedOrigins.indexOf(origin) !== -1 ||
-        origin.includes('vercel.app') ||
-        process.env.NODE_ENV !== 'production'
-      ) {
+      if (process.env.NODE_ENV !== 'production') {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive during dev and easy setup
+      try {
+        const hostname = new URL(origin).hostname;
+        if (allowedOrigins.includes(origin) || hostname.endsWith('.vercel.app')) {
+          return callback(null, true);
+        }
+      } catch {
+        return callback(new Error('Invalid origin'), false);
+      }
+      return callback(new Error('Not allowed by CORS'), false);
     },
     credentials: true,
   })
@@ -62,8 +66,8 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Static uploads folder
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Static uploads folder with cache headers
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { maxAge: '7d', etag: true }));
 
 // General Rate Limiter (200 requests per 15 min)
 const generalLimiter = rateLimit({

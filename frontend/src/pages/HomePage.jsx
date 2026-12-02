@@ -46,7 +46,7 @@ const HomePage = () => {
   const categories = [
     {
       name: 'Birthday Cakes',
-      image: 'https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=600&q=80',
+      image: 'https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=600&q=80',
       desc: 'Joyful celebration designs',
     },
     {

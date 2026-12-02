@@ -5,6 +5,16 @@ import Product from '../models/Product.js';
 import { getOrCreateSettings } from './settingsController.js';
 import { fallbackProducts, fallbackOrders } from '../config/inMemoryStore.js';
 
+// Helper to escape regex special characters to prevent ReDoS
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Helper to validate safe image URLs (relative /uploads/ or https://)
+const isSafeUrl = (url) => {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  return trimmed.startsWith('/uploads/') || trimmed.startsWith('https://') || trimmed.startsWith('http://');
+};
+
 // Helper to generate unique order number: SCH-YYYYMMDD-XXXX
 const generateOrderNumber = () => {
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -125,11 +135,13 @@ export const createOrder = async (req, res, next) => {
             unitPrice = dbProduct.price || 499;
           }
         } else {
-          // If custom item passed without product id
-          unitPrice = Number(item.price) || 500;
+          return res.status(400).json({
+            success: false,
+            message: `Product '${item.name || item.product || 'unknown'}' could not be verified in the catalog.`,
+          });
         }
 
-        const qty = Math.max(1, parseInt(item.quantity) || 1);
+        const qty = Math.min(50, Math.max(1, parseInt(item.quantity, 10) || 1));
         computedSubtotal += unitPrice * qty;
 
         validatedItems.push({
@@ -336,11 +348,12 @@ export const getOrders = async (req, res, next) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search.trim().slice(0, 100));
       query.$or = [
-        { orderNumber: { $regex: search, $options: 'i' } },
-        { 'customer.name': { $regex: search, $options: 'i' } },
-        { 'customer.phone': { $regex: search, $options: 'i' } },
-        { 'payment.utr': { $regex: search, $options: 'i' } },
+        { orderNumber: { $regex: safeSearch, $options: 'i' } },
+        { 'customer.name': { $regex: safeSearch, $options: 'i' } },
+        { 'customer.phone': { $regex: safeSearch, $options: 'i' } },
+        { 'payment.utr': { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
@@ -583,6 +596,20 @@ export const submitUtr = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Please provide either UTR reference number or payment screenshot.',
+      });
+    }
+
+    if (utr && (typeof utr !== 'string' || !/^[a-zA-Z0-9_-]{6,30}$/.test(utr.trim()))) {
+      return res.status(400).json({
+        success: false,
+        message: 'UTR reference must be 6-30 alphanumeric characters.',
+      });
+    }
+
+    if (screenshotUrl && !isSafeUrl(screenshotUrl)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid screenshot URL.',
       });
     }
 

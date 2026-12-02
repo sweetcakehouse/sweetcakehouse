@@ -3,9 +3,10 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import Admin from '../models/Admin.js';
 import { fallbackAdmin } from '../config/inMemoryStore.js';
+import { getJwtSecret } from '../middleware/auth.js';
 
 const generateToken = (id) => {
-  const secret = process.env.JWT_SECRET || 'sweet_cake_house_secret_jwt_key_2026';
+  const secret = getJwtSecret();
   return jwt.sign({ id }, secret, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });

@@ -25,16 +25,17 @@ const storage = multer.diskStorage({
   },
 });
 
-// File filter
+// File filter (strictly raster images only; excludes SVG to prevent stored XSS)
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp|gif/;
+  const allowedExts = /^(jpeg|jpg|png|webp)$/;
+  const allowedMimes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
   const ext = path.extname(file.originalname).toLowerCase().replace('.', '');
-  const mime = file.mimetype;
+  const mime = (file.mimetype || '').toLowerCase();
 
-  if (allowedTypes.test(ext) && (mime.startsWith('image/') || allowedTypes.test(mime))) {
+  if (allowedExts.test(ext) && allowedMimes.has(mime)) {
     return cb(null, true);
   }
-  cb(new Error('Only image files (jpeg, jpg, png, webp) are permitted!'));
+  cb(new Error('Only raster image files (jpeg, jpg, png, webp) are permitted!'));
 };
 
 export const upload = multer({

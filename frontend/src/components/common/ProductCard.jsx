@@ -68,6 +68,12 @@ const ProductCard = ({ product }) => {
             alt={product.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             loading="lazy"
+            decoding="async"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src =
+                'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80';
+            }}
           />
 
           {/* Top Badges */}
@@ -87,6 +93,8 @@ const ProductCard = ({ product }) => {
           {product.isEggless && (
             <div className="absolute top-3 right-3 z-10">
               <span
+                role="img"
+                aria-label="100% Pure Vegetarian / Eggless"
                 className="w-7 h-7 rounded-lg bg-white/95 backdrop-blur-md border border-emerald-600 flex items-center justify-center shadow-xs"
                 title="100% Pure Vegetarian / Eggless"
               >

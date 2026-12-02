@@ -12,11 +12,11 @@ export const getOrCreateSettings = async () => {
     settings = await Settings.create({
       shopName: 'Sweet Cake House',
       tagline: 'Handcrafted with Love, Baked to Perfection',
-      shopAddress: 'Shop 14, Rose Villa Arcade, Baker Street, Blossom City',
-      city: 'Mumbai',
-      phone: '+91 98765 43210',
-      whatsappNumber: '919876543210',
-      email: 'orders@sweetcakehouse.com',
+      shopAddress: 'Near Mitaan Petrol Pump, Singodi Tarai, Narayanpur',
+      city: 'Narayanpur',
+      phone: '+91 62600 79380',
+      whatsappNumber: '916260079382',
+      email: 'sweetcakehouse@gmail.com',
       upiId: 'sweetcakehouse@upi',
       upiHolderName: 'Sweet Cake House Bakery',
       upiQrImage: '',
@@ -50,13 +50,46 @@ export const getSettings = async (req, res, next) => {
   }
 };
 
+// Whitelisted fields that an admin can update
+const ALLOWED_SETTINGS_FIELDS = [
+  'shopName',
+  'tagline',
+  'shopAddress',
+  'city',
+  'phone',
+  'whatsappNumber',
+  'email',
+  'upiId',
+  'upiHolderName',
+  'upiQrImage',
+  'deliveryCharge',
+  'freeDeliveryAbove',
+  'minOrderAmount',
+  'businessHours',
+  'availableTimeSlots',
+  'paymentInstructions',
+  'isAcceptingOrders',
+];
+
+const pickAllowedSettings = (body) => {
+  const sanitized = {};
+  for (const key of ALLOWED_SETTINGS_FIELDS) {
+    if (body[key] !== undefined) {
+      sanitized[key] = body[key];
+    }
+  }
+  return sanitized;
+};
+
 // @desc    Update store settings
 // @route   PUT /api/settings
 // @access  Private (Admin)
 export const updateSettings = async (req, res, next) => {
   try {
+    const safeUpdates = pickAllowedSettings(req.body || {});
+
     if (mongoose.connection.readyState !== 1) {
-      Object.assign(fallbackSettings, req.body);
+      Object.assign(fallbackSettings, safeUpdates);
       return res.json({
         success: true,
         message: 'Store settings updated (memory mode)',
@@ -66,9 +99,9 @@ export const updateSettings = async (req, res, next) => {
 
     let settings = await Settings.findOne();
     if (!settings) {
-      settings = new Settings(req.body);
+      settings = new Settings(safeUpdates);
     } else {
-      Object.assign(settings, req.body);
+      Object.assign(settings, safeUpdates);
     }
 
     const updated = await settings.save();

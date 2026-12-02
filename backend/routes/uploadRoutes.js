@@ -1,9 +1,21 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import { upload } from '../middleware/upload.js';
 
 const router = express.Router();
 
-router.post('/', upload.single('image'), (req, res) => {
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: {
+    success: false,
+    message: 'Too many file uploads from this IP, please try again later.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post('/', uploadLimiter, upload.single('image'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({
       success: false,

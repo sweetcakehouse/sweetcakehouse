@@ -211,12 +211,16 @@ const Cake3DScene = ({ className = 'h-[420px] w-full' }) => {
     let isDragging = false;
     let previousMouseX = 0;
     let previousMouseY = 0;
-    let rotationVelocityX = 0.005; // auto-spin default
-    let rotationVelocityY = 0;
+    let interactionTimeout = null;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const onMouseDown = (e) => {
       isDragging = true;
       setIsInteracting(true);
+      if (interactionTimeout) clearTimeout(interactionTimeout);
       previousMouseX = e.clientX || (e.touches && e.touches[0].clientX);
       previousMouseY = e.clientY || (e.touches && e.touches[0].clientY);
     };
@@ -232,14 +236,16 @@ const Cake3DScene = ({ className = 'h-[420px] w-full' }) => {
       cakeGroup.rotation.y += deltaX * 0.008;
       cakeGroup.rotation.x = Math.max(-0.25, Math.min(0.35, cakeGroup.rotation.x + deltaY * 0.005));
 
-      rotationVelocityX = deltaX * 0.002;
       previousMouseX = currentX;
       previousMouseY = currentY;
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera);
+      }
     };
 
     const onMouseUp = () => {
       isDragging = false;
-      setTimeout(() => setIsInteracting(false), 2000);
+      interactionTimeout = setTimeout(() => setIsInteracting(false), 2000);
     };
 
     const dom = renderer.domElement;
@@ -262,11 +268,15 @@ const Cake3DScene = ({ className = 'h-[420px] w-full' }) => {
     };
     window.addEventListener('resize', handleResize);
 
-    // 6. Animation Loop
-    let animationFrameId;
-    let clock = new THREE.Clock();
+    // 6. Animation Loop (pauses when tab hidden or reduced-motion preferred)
+    let animationFrameId = null;
+    const clock = new THREE.Clock();
 
     const animate = () => {
+      if (document.hidden || prefersReducedMotion) {
+        renderer.render(scene, camera);
+        return;
+      }
       animationFrameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
 
@@ -287,11 +297,23 @@ const Cake3DScene = ({ className = 'h-[420px] w-full' }) => {
       renderer.render(scene, camera);
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && !prefersReducedMotion && animationFrameId === null) {
+        animate();
+      } else if (document.hidden && animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     animate();
 
-    // Cleanup
+    // Cleanup (dispose geometries, materials, and WebGL context)
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      if (interactionTimeout) clearTimeout(interactionTimeout);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       dom.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
@@ -300,7 +322,18 @@ const Cake3DScene = ({ className = 'h-[420px] w-full' }) => {
       window.removeEventListener('touchend', onMouseUp);
       window.removeEventListener('resize', handleResize);
 
-      if (currentMount && dom) {
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose());
+          } else {
+            obj.material.dispose();
+          }
+        }
+      });
+
+      if (currentMount && dom && dom.parentNode === currentMount) {
         currentMount.removeChild(dom);
       }
       renderer.dispose();
@@ -308,11 +341,15 @@ const Cake3DScene = ({ className = 'h-[420px] w-full' }) => {
   }, []);
 
   return (
-    <div className={`relative overflow-hidden cursor-grab active:cursor-grabbing ${className}`}>
+    <div
+      role="img"
+      aria-label="Interactive 3D two-tier celebration cake with cherries and a lit birthday candle"
+      className={`relative overflow-hidden cursor-grab active:cursor-grabbing ${className}`}
+    >
       <div ref={mountRef} className="w-full h-full" />
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/80 backdrop-blur-md text-choco-700 shadow-sm border border-rosebakery-100">
-          <span className="w-2 h-2 rounded-full bg-rosebakery-500 animate-ping"></span>
+          <span className="w-2 h-2 rounded-full bg-rosebakery-500 animate-ping motion-reduce:animate-none"></span>
           Drag to rotate 3D cake
         </span>
       </div>

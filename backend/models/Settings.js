@@ -13,23 +13,23 @@ const settingsSchema = new mongoose.Schema(
     },
     shopAddress: {
       type: String,
-      default: 'Shop 14, Rose Villa Arcade, Baker Street, Blossom City',
+      default: 'Near Mitaan Petrol Pump, Singodi Tarai, Narayanpur',
     },
     city: {
       type: String,
-      default: 'Mumbai',
+      default: 'Narayanpur',
     },
     phone: {
       type: String,
-      default: '+91 98765 43210',
+      default: '+91 62600 79380',
     },
     whatsappNumber: {
       type: String,
-      default: '919876543210', // digits only with country code (e.g. 919876543210)
+      default: '916260079382', // digits only with country code (e.g. 916260079382)
     },
     email: {
       type: String,
-      default: 'orders@sweetcakehouse.com',
+      default: 'sweetcakehouse@gmail.com',
     },
     upiId: {
       type: String,

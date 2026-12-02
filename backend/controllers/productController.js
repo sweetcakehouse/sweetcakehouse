@@ -2,6 +2,9 @@ import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import { fallbackProducts } from '../config/inMemoryStore.js';
 
+// Helper to escape regex special characters to prevent ReDoS
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Helper slug generator
 const slugify = (text) => {
   return text
@@ -68,10 +71,11 @@ export const getProducts = async (req, res, next) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search.trim().slice(0, 100));
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { availableFlavors: { $in: [new RegExp(search, 'i')] } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { description: { $regex: safeSearch, $options: 'i' } },
+        { availableFlavors: { $in: [new RegExp(safeSearch, 'i')] } },
       ];
     }
 
@@ -94,7 +98,7 @@ export const getProducts = async (req, res, next) => {
       sortOption = { reviewCount: -1 };
     }
 
-    const products = await Product.find(query).sort(sortOption);
+    const products = await Product.find(query).sort(sortOption).lean();
 
     res.json({
       success: true,

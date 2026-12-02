@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import WhatsAppButton from './components/common/WhatsAppButton';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 // Keep HomePage eager for fast initial LCP on '/'
 import HomePage from './pages/HomePage';
@@ -72,7 +73,8 @@ function App() {
       {!isAdminRoute && <Navbar />}
 
       <main id="main-content" className="flex-grow">
-        <Suspense fallback={<PageLoader />}>
+        <ErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
           <Routes>
           {/* Customer Routes */}
           <Route path="/" element={<HomePage />} />
@@ -103,7 +105,8 @@ function App() {
           {/* 404 */}
           <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </Suspense>
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       {!isAdminRoute && <Footer />}

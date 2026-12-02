@@ -145,15 +145,25 @@ const Footer = () => {
             <ul className="space-y-3 text-sm text-choco-300">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-rosebakery-400 mt-1 flex-shrink-0" />
-                <span>{settings.shopAddress || 'Baker Street, Blossom City'}</span>
+                <span>{settings.shopAddress || 'Near Mitaan Petrol Pump, Singodi Tarai, Narayanpur'}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-rosebakery-400 flex-shrink-0" />
-                <span>{settings.phone || '+91 98765 43210'}</span>
+                <a
+                  href={`tel:${(settings.phone || '+91 62600 79380').replace(/\s+/g, '')}`}
+                  className="hover:text-rosebakery-300 transition-colors"
+                >
+                  {settings.phone || '+91 62600 79380'}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-rosebakery-400 flex-shrink-0" />
-                <span>{settings.email || 'orders@sweetcakehouse.com'}</span>
+                <a
+                  href={`mailto:${settings.email || 'sweetcakehouse@gmail.com'}`}
+                  className="hover:text-rosebakery-300 transition-colors"
+                >
+                  {settings.email || 'sweetcakehouse@gmail.com'}
+                </a>
               </li>
             </ul>
           </div>

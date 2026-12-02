@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   ShieldCheck,
@@ -15,13 +15,30 @@ import {
 import { updateOrderStatus, updateOrderPayment, deleteOrder } from '../../services/api';
 
 const OrderDetailModal = ({ order, onClose, onRefresh }) => {
-  if (!order) return null;
-
-  const [currentStatus, setCurrentStatus] = useState(order.orderStatus);
-  const [paymentStatus, setPaymentStatus] = useState(order.payment?.status || 'submitted');
-  const [adminNotes, setAdminNotes] = useState(order.adminNotes || '');
+  const [currentStatus, setCurrentStatus] = useState(order?.orderStatus || 'pending');
+  const [paymentStatus, setPaymentStatus] = useState(order?.payment?.status || 'submitted');
+  const [adminNotes, setAdminNotes] = useState(order?.adminNotes || '');
   const [updating, setUpdating] = useState(false);
   const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    if (!order) return;
+    setCurrentStatus(order.orderStatus);
+    setPaymentStatus(order.payment?.status || 'submitted');
+    setAdminNotes(order.adminNotes || '');
+    setMsg('');
+  }, [order]);
+
+  useEffect(() => {
+    if (!order) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [order, onClose]);
+
+  if (!order) return null;
 
   const statusOptions = [
     { value: 'pending', label: 'Pending' },
@@ -85,13 +102,18 @@ const OrderDetailModal = ({ order, onClose, onRefresh }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="order-modal-title"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+    >
       <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-rosebakery-100 flex flex-col justify-between">
         {/* Header */}
         <div className="p-6 border-b border-rosebakery-100 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-10">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-base font-black text-rosebakery-600">
+              <span id="order-modal-title" className="font-mono text-base font-black text-rosebakery-600">
                 {order.orderNumber}
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-cream-100 text-choco-700">
@@ -103,7 +125,9 @@ const OrderDetailModal = ({ order, onClose, onRefresh }) => {
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close order details modal"
             className="p-2 text-choco-400 hover:text-choco-900 rounded-full hover:bg-cream-100"
           >
             <X className="w-5 h-5" />

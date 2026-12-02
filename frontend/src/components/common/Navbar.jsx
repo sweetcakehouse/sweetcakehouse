@@ -61,7 +61,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
@@ -119,7 +119,7 @@ const Navbar = () => {
             >
               <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               {totalItemCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-rosebakery-500 text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center animate-bounce">
+                <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-rosebakery-500 text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center animate-bounce motion-reduce:animate-none">
                   {totalItemCount}
                 </span>
               )}
@@ -130,6 +130,7 @@ const Navbar = () => {
               to="/admin"
               className="hidden sm:flex p-2 rounded-full text-choco-400 hover:text-choco-800 hover:bg-choco-50 transition-colors"
               title={t('nav.adminPortal', 'Admin Portal')}
+              aria-label={t('nav.adminPortal', 'Admin Portal')}
             >
               <Shield className="w-4 h-4" />
             </Link>
